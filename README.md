@@ -1,10 +1,12 @@
 # 建筑：建筑报建全流程监控
 
-[该MCP服务提供建筑项目搜索、项目详情、招投标、合同、施工图审查、施工许可和竣工信息查询功能。](https://www.handaas.com/)
+[该MCP服务提供企业关键词搜索、企业建筑工程项目明细、建筑项目搜索、项目详情、招投标、合同、施工图审查、施工许可和竣工信息查询功能。](https://www.handaas.com/)
 
 
 ## 主要功能
 
+- 🔍 企业简称与关键词搜索
+- 🏢 企业建筑工程项目明细查询
 - 🏗️ 建筑报建项目搜索
 - 🏢 项目基本信息和参建主体查询
 - 📢 项目招投标信息查询
@@ -102,9 +104,66 @@ python server/mcp_server.py streamable-http
 ### 注意：integrator_id、secret_id、secret_key及Remote token需要登录 https://www.handaas.com/ 进行注册开通平台获取
 
 
+## 推荐调用流程
+
+1. 用户只提供企业简称、品牌或关键词时，先调用 `construction_enterprise_search` 获取企业全称、`nameId` 或统一社会信用代码。
+2. 调用 `construction_enterprise_project_list` 查询该企业涉及的建筑工程项目，取得项目 `_id` 和完整项目名称。
+3. 使用项目 `_id` 作为 `sikuId` 查询项目综合详情、合同、施工图审查、施工许可和竣工信息。
+4. 使用完整项目名称调用 `construction_project_bidding_list` 查询相关招投标信息。
+
+如果用户不是从企业维度出发，而是直接提供项目名称、地区、用途或工程规模，可跳过前两步，直接调用 `construction_project_search`。
+
+
 ## 可用工具
 
-### 1. construction_project_search
+### 1. construction_enterprise_search
+**功能**: 关键词查询企业
+
+**Product ID**: `675cea1f0e009a9ea37edaa1`
+
+按企业简称、企业名称、品牌、产品或其他关键词查询候选企业，为企业建筑工程项目查询提供稳定主体标识。
+
+**参数**:
+- `matchKeyword` (必需): 企业简称、名称、品牌、产品或其他关键词
+- `pageIndex` (可选): 页码，从1开始，默认1
+- `pageSize` (可选): 每页条数，默认10，最大50
+
+**返回值**:
+- `total`: 候选企业总数
+- `resultList`: 候选企业列表
+  - `name`: 企业全称
+  - `nameId`: 企业ID
+  - `catchReason`: 关键词命中原因
+  - `enterpriseType`: 企业类型
+  - `operStatus`: 经营状态
+  - `legalRepresentative`: 法定代表人
+  - `foundTime`: 成立时间
+  - `regCapitalValue`: 注册资本
+  - `address`: 企业地址
+
+### 2. construction_enterprise_project_list
+**功能**: 建筑工程项目明细查询
+
+**Product ID**: `66aba795520b164ce252e5e7`
+
+根据企业名称、企业ID、注册号或统一社会信用代码，查询该企业涉及的全部建筑工程项目。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型，可选 `name`、`nameId`、`regNumber`、`socialCreditCode`，默认 `name`
+- `pageIndex` (可选): 页码，从1开始，默认1
+- `pageSize` (可选): 每页条数，默认50，最大50
+
+**返回值**:
+- `total`: 企业涉及的建筑工程项目总数
+- `resultList`: 建筑工程项目列表
+  - `_id`: 建筑项目ID，可作为后续Tool的 `sikuId`
+  - `projectName`: 项目名称
+  - `projectType`: 项目类型
+  - `region`: 项目地区
+  - `totalInvestment`: 总投资，单位元
+
+### 3. construction_project_search
 **功能**: 建筑报建项目搜索
 
 **参数**:
@@ -131,7 +190,7 @@ python server/mcp_server.py streamable-http
   - 项目地区、用途、建设性质和工程规模等摘要字段
   - 建设单位、中标单位和项目状态等关联信息
 
-### 2. construction_project_detail
+### 4. construction_project_detail
 **功能**: 建筑项目综合详情查询
 
 **参数**:
@@ -145,7 +204,7 @@ python server/mcp_server.py streamable-http
   - 勘察、设计、施工和监理等参建主体
   - 工程规模、投资、用途和建设性质
 
-### 3. construction_project_bidding_list
+### 5. construction_project_bidding_list
 **功能**: 建筑项目招投标信息查询
 
 **参数**:
@@ -160,7 +219,7 @@ python server/mcp_server.py streamable-http
   - 招标单位、采购主体和中标单位
   - 公告时间、地区和来源链接等信息
 
-### 4. construction_project_contract_list
+### 6. construction_project_contract_list
 **功能**: 建筑项目合同信息查询
 
 **参数**:
@@ -175,7 +234,7 @@ python server/mcp_server.py streamable-http
   - 发包单位和承包单位
   - 合同类型、签订时间和状态等信息
 
-### 5. construction_project_drawing_review_list
+### 7. construction_project_drawing_review_list
 **功能**: 建筑项目施工图审查查询
 
 **参数**:
@@ -192,7 +251,7 @@ python server/mcp_server.py streamable-http
   - `constructionPermitNum`: 施工许可证号
   - `releaseCertTime`: 发证时间
 
-### 6. construction_project_permit_list
+### 8. construction_project_permit_list
 **功能**: 建筑项目施工许可查询
 
 **参数**:
@@ -208,7 +267,7 @@ python server/mcp_server.py streamable-http
   - 建设、施工、设计和监理单位
   - 关联单位人员和工程规模
 
-### 7. construction_project_completion_list
+### 9. construction_project_completion_list
 **功能**: 建筑项目竣工信息查询
 
 **参数**:
@@ -225,13 +284,26 @@ python server/mcp_server.py streamable-http
 
 ## 使用注意事项
 
-1. **项目ID要求**: 项目详情、合同、施工图审查、施工许可和竣工查询必须使用项目搜索返回的 `_id` 作为 `sikuId`。
-2. **招投标条件**: 招投标查询使用项目完整名称进行全文匹配。
-3. **施工图审查来源**: 该Tool从施工许可数据中投影已有审查合格书字段，不是独立上游接口。
-4. **API限制**: 分页查询一页最多获取50条数据。
-5. **监控边界**: “监控”由调用方按需重复查询实现，本服务不提供后台订阅或主动推送。
+1. **企业简称处理**: 企业简称不能直接用于工程项目查询时，先调用 `construction_enterprise_search` 确认企业全称或稳定ID。
+2. **主体类型**: 企业工程项目查询的 `keywordType` 必须与 `matchKeyword` 内容一致。
+3. **项目ID要求**: 项目详情、合同、施工图审查、施工许可和竣工查询必须使用项目列表或项目搜索返回的 `_id` 作为 `sikuId`。
+4. **招投标条件**: 招投标查询使用项目完整名称进行全文匹配。
+5. **施工图审查来源**: 该Tool从施工许可数据中投影已有审查合格书字段，不是独立上游接口。
+6. **API限制**: 分页查询一页最多获取50条数据。
+7. **合法空结果**: 未命中时返回 `total=0` 和 `resultList=[]`，不作为系统错误。
+8. **监控边界**: “监控”由调用方按需重复查询实现，本服务不提供后台订阅或主动推送。
 
 ## 使用提问示例
+
+### construction_enterprise_search (关键词查询企业)
+1. “中建”对应哪些企业？
+2. 通过“中国建筑”查找准确企业名称和企业ID
+3. 搜索与某建筑品牌相关的候选企业
+
+### construction_enterprise_project_list (建筑工程项目明细查询)
+1. 查询中国建筑股份有限公司涉及的建筑工程项目
+2. 使用企业ID查看该企业全部工程项目明细
+3. 根据统一社会信用代码查询企业的项目名称、地区和总投资
 
 ### construction_project_search (建筑报建项目搜索)
 1. 搜索广东名称中包含“产业园”的建筑项目
@@ -275,4 +347,4 @@ python -m py_compile server/mcp_server.py
 python -m unittest discover -s tests -v
 ```
 
-当前服务包含 8 个离线单元测试。真实接口验证需在本地 `.env` 配置有效凭据后执行，测试输出不得提交真实业务响应或凭据。
+当前服务包含 10 个离线单元测试。真实接口验证需在本地 `.env` 配置有效凭据后执行，测试输出不得提交真实业务响应或凭据。

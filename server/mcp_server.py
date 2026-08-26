@@ -18,14 +18,27 @@ load_dotenv()
 
 mcp = FastMCP(
     "建筑：建筑报建全流程监控",
-    instructions='先检索建筑项目，再使用返回的 sikuId 查询项目详情、合同、施工图审查、施工许可和竣工信息；招投标信息按项目名称检索。',
+    instructions=(
+        "企业简称先通过企业关键词搜索确认全称或稳定ID，再查询该企业的建筑工程项目；"
+        "也可直接检索建筑项目，并使用返回的 sikuId 查询详情、合同、施工图审查、"
+        "施工许可和竣工信息；招投标信息按项目名称检索。"
+    ),
     dependencies=["python-dotenv", "requests"],
 )
 
 GATEWAY_BASE_URL = "https://console.handaas.com/api/v1/integrator/call_api"
 DEFAULT_TIMEOUT_SECONDS = 30.0
 
-PRODUCT_IDS = {'project_search': '6707813f7427e966078e39ab', 'project_detail': '66aba795520b164ce252e5f3', 'project_bidding': '66bf124bf134a4c21b4fc34c', 'project_contract': '66aba795520b164ce252e60d', 'project_permit': '66e101f2963ba1ee6fbfc79d', 'project_completion': '66aba795520b164ce252e623'}
+PRODUCT_IDS = {
+    "enterprise_search": "675cea1f0e009a9ea37edaa1",
+    "enterprise_projects": "66aba795520b164ce252e5e7",
+    "project_search": "6707813f7427e966078e39ab",
+    "project_detail": "66aba795520b164ce252e5f3",
+    "project_bidding": "66bf124bf134a4c21b4fc34c",
+    "project_contract": "66aba795520b164ce252e60d",
+    "project_permit": "66e101f2963ba1ee6fbfc79d",
+    "project_completion": "66aba795520b164ce252e623",
+}
 
 READ_ONLY_TOOL = ToolAnnotations(
     readOnlyHint=True,
@@ -183,6 +196,71 @@ def _date_range_error(
             "parameter": start_name,
         }
     return None
+
+
+KeywordType = Literal["name", "nameId", "regNumber", "socialCreditCode"]
+
+
+@mcp.tool(
+    title="关键词查询企业",
+    description=(
+        "按企业简称、企业名称、品牌、产品或其他关键词查询候选企业。"
+        "用户只提供简称时先调用本工具，再将返回的企业全称、nameId 或统一社会信用代码"
+        "传给 construction_enterprise_project_list。pageIndex 从 1 开始，pageSize 最大 50；"
+        "返回 total 与 resultList。"
+    ),
+    annotations=READ_ONLY_TOOL,
+)
+def construction_enterprise_search(
+    matchKeyword: str,
+    pageIndex: int = 1,
+    pageSize: int = 10,
+) -> dict[str, Any]:
+    """按企业简称或关键词分页查询候选企业。"""
+    if error := _pagination_error(pageIndex, pageSize):
+        return error
+    return _normalize_paged(
+        call_api(
+            PRODUCT_IDS["enterprise_search"],
+            {
+                "matchKeyword": matchKeyword,
+                "pageIndex": pageIndex,
+                "pageSize": pageSize,
+            },
+        )
+    )
+
+
+@mcp.tool(
+    title="建筑工程项目明细",
+    description=(
+        "按企业名称、企业ID、注册号或统一社会信用代码查询该企业涉及的建筑工程项目。"
+        "matchKeyword 必填，keywordType 支持 name、nameId、regNumber、socialCreditCode；"
+        "返回项目ID、名称、类型、地区和总投资，pageSize 最大 50。项目 _id 可继续作为 sikuId"
+        "查询项目详情、合同、许可和竣工信息。"
+    ),
+    annotations=READ_ONLY_TOOL,
+)
+def construction_enterprise_project_list(
+    matchKeyword: str,
+    keywordType: KeywordType = "name",
+    pageIndex: int = 1,
+    pageSize: int = 50,
+) -> dict[str, Any]:
+    """按企业稳定标识分页查询该企业涉及的建筑工程项目。"""
+    if error := _pagination_error(pageIndex, pageSize):
+        return error
+    return _normalize_paged(
+        call_api(
+            PRODUCT_IDS["enterprise_projects"],
+            {
+                "matchKeyword": matchKeyword,
+                "keywordType": keywordType,
+                "pageIndex": pageIndex,
+                "pageSize": pageSize,
+            },
+        )
+    )
 
 @mcp.tool(
     title="建筑报建项目检索",

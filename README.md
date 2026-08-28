@@ -126,7 +126,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `matchKeyword` (必需): 企业简称、名称、品牌、产品或其他关键词
 - `pageIndex` (可选): 页码，从1开始，默认1
-- `pageSize` (可选): 每页条数，默认10，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 候选企业总数
@@ -152,7 +152,7 @@ python server/mcp_server.py streamable-http
 - `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
 - `keywordType` (可选): 主体类型，可选 `name`、`nameId`、`regNumber`、`socialCreditCode`，默认 `name`
 - `pageIndex` (可选): 页码，从1开始，默认1
-- `pageSize` (可选): 每页条数，默认50，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 企业涉及的建筑工程项目总数
@@ -180,7 +180,7 @@ python server/mcp_server.py streamable-http
 - `minTotalArea` / `maxTotalArea` (可选): 总面积区间
 - `minTotalLength` / `maxTotalLength` (可选): 总长度区间
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 项目总数
@@ -210,7 +210,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `projectName` (必需): 建议使用项目搜索返回的完整项目名称
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 招投标记录总数
@@ -225,7 +225,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `sikuId` (必需): 项目搜索返回的项目ID
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 合同总数
@@ -240,7 +240,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `sikuId` (必需): 项目搜索返回的项目ID
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 施工图审查记录数量
@@ -257,7 +257,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `sikuId` (必需): 项目搜索返回的项目ID
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 施工许可记录总数
@@ -273,7 +273,7 @@ python server/mcp_server.py streamable-http
 **参数**:
 - `sikuId` (必需): 项目搜索返回的项目ID
 - `pageIndex` (可选): 页码
-- `pageSize` (可选): 每页条数，最大50
+- `pageSize` (可选): 每页条数，默认10，最大10
 
 **返回值**:
 - `total`: 竣工记录总数
@@ -289,7 +289,7 @@ python server/mcp_server.py streamable-http
 3. **项目ID要求**: 项目详情、合同、施工图审查、施工许可和竣工查询必须使用项目列表或项目搜索返回的 `_id` 作为 `sikuId`。
 4. **招投标条件**: 招投标查询使用项目完整名称进行全文匹配。
 5. **施工图审查来源**: 该Tool从施工许可数据中投影已有审查合格书字段，不是独立上游接口。
-6. **API限制**: 分页查询一页最多获取50条数据。
+6. **API限制**: 分页查询一页最多获取10条数据。
 7. **合法空结果**: 未命中时返回 `total=0` 和 `resultList=[]`，不作为系统错误。
 8. **监控边界**: “监控”由调用方按需重复查询实现，本服务不提供后台订阅或主动推送。
 

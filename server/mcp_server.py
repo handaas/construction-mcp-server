@@ -136,7 +136,7 @@ def _unwrap_backend_data(result: Any) -> Any:
     return result.get("data")
 
 
-def _pagination_error(page_index: int, page_size: int, maximum: int = 50) -> dict[str, Any] | None:
+def _pagination_error(page_index: int, page_size: int, maximum: int = 10) -> dict[str, Any] | None:
     if page_index < 1:
         return {"error": "pageIndex 必须大于等于 1", "parameter": "pageIndex"}
     if page_size < 1 or page_size > maximum:
@@ -206,7 +206,7 @@ KeywordType = Literal["name", "nameId", "regNumber", "socialCreditCode"]
     description=(
         "按企业简称、企业名称、品牌、产品或其他关键词查询候选企业。"
         "用户只提供简称时先调用本工具，再将返回的企业全称、nameId 或统一社会信用代码"
-        "传给 construction_enterprise_project_list。pageIndex 从 1 开始，pageSize 最大 50；"
+        "传给 construction_enterprise_project_list。pageIndex 从 1 开始，pageSize 最大 10；"
         "返回 total 与 resultList。"
     ),
     annotations=READ_ONLY_TOOL,
@@ -236,7 +236,7 @@ def construction_enterprise_search(
     description=(
         "按企业名称、企业ID、注册号或统一社会信用代码查询该企业涉及的建筑工程项目。"
         "matchKeyword 必填，keywordType 支持 name、nameId、regNumber、socialCreditCode；"
-        "返回项目ID、名称、类型、地区和总投资，pageSize 最大 50。项目 _id 可继续作为 sikuId"
+        "返回项目ID、名称、类型、地区和总投资，pageSize 最大 10。项目 _id 可继续作为 sikuId"
         "查询项目详情、合同、许可和竣工信息。"
     ),
     annotations=READ_ONLY_TOOL,
@@ -245,7 +245,7 @@ def construction_enterprise_project_list(
     matchKeyword: str,
     keywordType: KeywordType = "name",
     pageIndex: int = 1,
-    pageSize: int = 50,
+    pageSize: int = 10,
 ) -> dict[str, Any]:
     """按企业稳定标识分页查询该企业涉及的建筑工程项目。"""
     if error := _pagination_error(pageIndex, pageSize):
@@ -267,7 +267,7 @@ def construction_enterprise_project_list(
     description=(
         "用于发现建筑报建项目并取得后续查询所需的 sikuId。可按项目名称包含词/排除词、"
         "中标单位、地区、投资、用途、建设性质、项目类型、面积和长度筛选。"
-        "pageIndex 从 1 开始，pageSize 最大 50；返回 total 与 resultList。"
+        "pageIndex 从 1 开始，pageSize 最大 10；返回 total 与 resultList。"
     ),
     annotations=READ_ONLY_TOOL,
 )
@@ -317,7 +317,7 @@ def construction_project_detail(sikuId: str) -> dict[str, Any]:
     ),
     annotations=READ_ONLY_TOOL,
 )
-def construction_project_bidding_list(projectName: str, pageIndex: int = 1, pageSize: int = 20) -> dict[str, Any]:
+def construction_project_bidding_list(projectName: str, pageIndex: int = 1, pageSize: int = 10) -> dict[str, Any]:
     """按建筑项目名称检索相关招投标公告、中标和采购主体。"""
     if error := _pagination_error(pageIndex, pageSize): return error
     return _normalize_paged(call_api(PRODUCT_IDS["project_bidding"], {"matchKeyword": projectName, "searchMode": "全文匹配", "pageIndex": pageIndex, "pageSize": pageSize}))
@@ -331,7 +331,7 @@ def construction_project_bidding_list(projectName: str, pageIndex: int = 1, page
     ),
     annotations=READ_ONLY_TOOL,
 )
-def construction_project_contract_list(sikuId: str, pageIndex: int = 1, pageSize: int = 50) -> dict[str, Any]:
+def construction_project_contract_list(sikuId: str, pageIndex: int = 1, pageSize: int = 10) -> dict[str, Any]:
     """按四库项目 ID分页返回合同、金额、发包和承包单位。"""
     if error := _pagination_error(pageIndex, pageSize): return error
     return _normalize_paged(call_api(PRODUCT_IDS["project_contract"], {"matchKeyword": sikuId, "pageIndex": pageIndex, "pageSize": pageSize}))
@@ -345,7 +345,7 @@ def construction_project_contract_list(sikuId: str, pageIndex: int = 1, pageSize
     ),
     annotations=READ_ONLY_TOOL,
 )
-def construction_project_drawing_review_list(sikuId: str, pageIndex: int = 1, pageSize: int = 50) -> dict[str, Any]:
+def construction_project_drawing_review_list(sikuId: str, pageIndex: int = 1, pageSize: int = 10) -> dict[str, Any]:
     """从施工许可明细中提取施工图审查合格书编号和关联工程信息。"""
     if error := _pagination_error(pageIndex, pageSize): return error
     raw = _unwrap_backend_data(call_api(PRODUCT_IDS["project_permit"], {"matchKeyword": sikuId}))
@@ -367,7 +367,7 @@ def construction_project_drawing_review_list(sikuId: str, pageIndex: int = 1, pa
     ),
     annotations=READ_ONLY_TOOL,
 )
-def construction_project_permit_list(sikuId: str, pageIndex: int = 1, pageSize: int = 50) -> dict[str, Any]:
+def construction_project_permit_list(sikuId: str, pageIndex: int = 1, pageSize: int = 10) -> dict[str, Any]:
     """按四库项目 ID返回施工许可及关联单位人员。"""
     if error := _pagination_error(pageIndex, pageSize): return error
     raw = _unwrap_backend_data(call_api(PRODUCT_IDS["project_permit"], {"matchKeyword": sikuId}))
@@ -385,7 +385,7 @@ def construction_project_permit_list(sikuId: str, pageIndex: int = 1, pageSize: 
     ),
     annotations=READ_ONLY_TOOL,
 )
-def construction_project_completion_list(sikuId: str, pageIndex: int = 1, pageSize: int = 50) -> dict[str, Any]:
+def construction_project_completion_list(sikuId: str, pageIndex: int = 1, pageSize: int = 10) -> dict[str, Any]:
     """合并竣工备案和竣工验收记录，并以 recordType 区分。"""
     if error := _pagination_error(pageIndex, pageSize): return error
     raw = _unwrap_backend_data(call_api(PRODUCT_IDS["project_completion"], {"matchKeyword": sikuId}))

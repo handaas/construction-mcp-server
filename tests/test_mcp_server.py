@@ -69,7 +69,7 @@ class ContractTests(TestCase):
     def test_invalid_pagination_is_actionable(self) -> None:
         error = server._pagination_error(0, 10)
         self.assertEqual(error["parameter"], "pageIndex")
-        error = server._pagination_error(1, 51)
+        error = server._pagination_error(1, 11)
         self.assertEqual(error["parameter"], "pageSize")
 
     def test_empty_business_response_is_normalized(self) -> None:
@@ -104,7 +104,7 @@ class RoutingTests(TestCase):
                 "enterprise-1",
                 keywordType="nameId",
                 pageIndex=2,
-                pageSize=20,
+                pageSize=10,
             )
         self.assertEqual(result["resultList"][0]["_id"], "project-1")
         call.assert_called_once_with(
@@ -113,12 +113,12 @@ class RoutingTests(TestCase):
                 "matchKeyword": "enterprise-1",
                 "keywordType": "nameId",
                 "pageIndex": 2,
-                "pageSize": 20,
+                "pageSize": 10,
             },
         )
 
         with patch.object(server, "call_api") as call:
-            invalid = server.construction_enterprise_project_list("企业A", pageSize=51)
+            invalid = server.construction_enterprise_project_list("企业A", pageSize=11)
         self.assertEqual(invalid["parameter"], "pageSize")
         call.assert_not_called()
 

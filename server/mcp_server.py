@@ -17,7 +17,7 @@ from mcp.types import ToolAnnotations
 load_dotenv()
 
 mcp = FastMCP(
-    "建筑：建筑报建全流程监控",
+    "建筑报建全流程监控",
     instructions=(
         "企业简称先通过企业关键词搜索确认全称或稳定ID，再查询该企业的建筑工程项目；"
         "也可直接检索建筑项目，并使用返回的 sikuId 查询详情、合同、施工图审查、"

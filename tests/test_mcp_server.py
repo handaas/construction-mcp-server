@@ -118,7 +118,7 @@ class RoutingTests(TestCase):
         )
 
         with patch.object(server, "call_api") as call:
-            invalid = server.construction_enterprise_project_list("企业A", pageSize=11)
+            invalid = server.construction_enterprise_project_list("企业A", pageSize=0)
         self.assertEqual(invalid["parameter"], "pageSize")
         call.assert_not_called()
 
